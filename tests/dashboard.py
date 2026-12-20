@@ -1,19 +1,13 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["mcp==1.30.0"]
-# ///
 """HTTP integration checks against an isolated coordinator. No live agents."""
 import json
 import os
 import subprocess
 import tempfile
-import threading
 from http.client import HTTPConnection
 from pathlib import Path
-from unittest.mock import patch
 
-import agentnet as app
-from dashboard import Dashboard
+from types import SimpleNamespace
+import sqlite3
 
 
 def test(server, repo):
@@ -37,22 +31,20 @@ def test(server, repo):
     assert request(Host="example.org")[0] == 403
     assert request("/api?name=%0a")[0] == 400
     assert json.loads(request()[1]) == {"rows":[], "detail":None}
-    assert not app.HOME.exists()
-
-    app.start("first", str(repo), "Never execute <script> or a note")
-    app.start("second", str(repo), "Queue this")
-    with app.db() as c:
-        n = app.load(c, "first")
-        token = n["members"]["builder"]
-        n["handoff"] = {"step":1, "state":"pending", "to":"builder", "attempts":0, "time":1}
-        app.save(c,n)
+    assert not home.exists()
+    for name in ("first","second"):
+        subprocess.run([binary,"start",name,"Check <script>"],cwd=repo,check=True,stdout=subprocess.DEVNULL)
+    def stored():
+        with sqlite3.connect(home/"networks.db") as c:
+            return json.loads(c.execute("select data from networks where name='first'").fetchone()[0])
+    n=stored()
+    token=n["members"]["builder"]
     path = "/api?name=first"
     code, body, tag = request(path)
     assert code == 200 and token.encode() not in body and b"members" not in body
     assert len(json.loads(body)["rows"]) == 2
     assert request(path, **{"If-None-Match":tag})[0] == 304
-    with app.db() as c:
-        assert app.load(c,"first") == n
+    assert stored()==n
     pause = dict(name="first", step=1, action="suspend", released=True)
     for headers in ({"Authorization":"Bearer wrong"}, {"Origin":"null"}, {"Content-Type":"text/plain"}):
         assert request("/control",pause,**headers)[0] == 403
@@ -71,17 +63,17 @@ def test(server, repo):
     assert detail["state"] == "archived" and detail["events"][0]["event"] == "archived"
 
 
-if __name__ == "__main__":
-    with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, AGENTNET_NO_SERVICE="1", AGENTNET_STDIO_ONLY="1"):
-        app.HOME = Path(d).resolve() / "store"
-        repo = app.HOME.parent / "repo"
-        subprocess.run(["git","init","-q",repo],check=True)
-        with Dashboard(app) as server:
-            thread = threading.Thread(target=server.serve_forever)
-            thread.start()
-            try:
-                test(server,repo)
-            finally:
-                server.shutdown()
-                thread.join()
-    print("PASS dashboard assets, local access, read-only observation, conditional refresh, conflict and lifecycle")
+with tempfile.TemporaryDirectory() as d:
+    home = Path(d)/"state"
+    repo = Path(d)/"repo"
+    binary=os.environ["BINARY"]
+    os.environ.update(AGENTNET_HOME=str(home), AGENTNET_SESSION_ID="test")
+    subprocess.run(["git","init","-q",repo],check=True)
+    server=subprocess.Popen([binary,"dashboard","--no-open"],stdout=subprocess.PIPE,text=True)
+    try:
+        server.stdout.readline()
+        host,token=server.stdout.readline().strip().removeprefix("http://").split("/#")
+        test(SimpleNamespace(host=host,token=token),repo)
+    finally:
+        server.terminate()
+        server.wait(timeout=5)

@@ -1,46 +1,20 @@
-#!/usr/bin/env bash
-# Install a tagged release for the current user. Run setup only after a complete download.
-set -euo pipefail
-
-main() {
-  local repo=https://github.com/Yatha04/agentnet.git version=v0.6.0
-  local dest="$HOME/.local/share/agentnet" dep
-  local missing=()
-  export PATH="$HOME/.local/bin:$PATH:/opt/homebrew/bin:/usr/local/bin"
-  for dep in git tmux uv; do
-    if ! command -v "$dep" >/dev/null; then missing+=("$dep"); fi
-  done
-  if (( ${#missing[@]} )); then
-    if ! command -v pacman >/dev/null; then
-      echo "Install ${missing[*]} and run this command again." >&2
-      return 1
-    fi
-    echo "Installing missing packages with pacman: ${missing[*]}"
-    sudo pacman -S --needed "${missing[@]}" </dev/tty
-  fi
-
-  if [[ -e "$dest" || -L "$dest" ]]; then
-    if [[ -L "$dest" || ! -d "$dest/.git" ||
-          "$(git -C "$dest" config --get remote.origin.url)" != "$repo" ||
-          -n "$(git -C "$dest" status --porcelain)" ]]; then
-      echo "Left existing $dest untouched. See the README for upgrades." >&2
-      return 1
-    fi
-    local current
-    current=$(git -C "$dest" describe --tags --exact-match HEAD 2>/dev/null || true)
-    if [[ "$current" == v0.5.0 ]] && ! git -C "$dest" symbolic-ref -q HEAD >/dev/null; then
-      echo "Upgrading the clean AgentNet v0.5.0 checkout to $version"
-      git -C "$dest" fetch --depth 1 origin "refs/tags/$version:refs/tags/$version"
-      git -C "$dest" checkout --detach "refs/tags/$version"
-    elif [[ "$current" != "$version" ]]; then
-      echo "Left existing $dest untouched. See the README for upgrades." >&2
-      return 1
-    fi
-  else
-    mkdir -p "$(dirname "$dest")"
-    git -c advice.detachedHead=false clone --depth 1 --branch "$version" "$repo" "$dest"
-  fi
-  bash "$dest/Setup.command"
-}
-
-main
+#!/bin/sh
+# Install from an extracted release or a local source checkout.
+set -eu
+cd "$(dirname "$0")"
+dest="$HOME/.local/bin/agentnet"
+if [ -e "$dest" ] || [ -L "$dest" ]; then
+  echo "Existing $dest preserved. Check your current version before upgrading." >&2
+  exit 1
+fi
+command -v git >/dev/null || { echo "Install Git first" >&2; exit 1; }
+if [ -f ./agentnet ]; then
+  src=./agentnet
+else
+  cargo build --locked --release
+  src="${CARGO_TARGET_DIR:-target}/release/agentnet"
+fi
+mkdir -p "$HOME/.local/bin"
+install -m 755 "$src" "$dest"
+"$dest" setup
+echo "Restart your clients. Run $dest dashboard to follow a network."

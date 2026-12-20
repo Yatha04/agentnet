@@ -1,0 +1,204 @@
+[
+  {
+    "name": "recruit",
+    "description": "Start as builder and launch a private local tmux reviewer. Use start instead for an existing reviewer session.",
+    "inputSchema": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "goal": {
+          "type": "string"
+        },
+        "reviewer": {
+          "enum": [
+            "codex",
+            "sol",
+            "claude",
+            "opus",
+            "fable"
+          ],
+          "type": "string"
+        },
+        "plan_first": {
+          "default": false,
+          "type": "boolean"
+        },
+        "mode": {
+          "default": "write",
+          "enum": [
+            "write",
+            "review"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "folder",
+        "goal",
+        "reviewer"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "lifecycle",
+    "description": "History or explicit user-directed controls. Confirm a writer stopped before setting released.",
+    "inputSchema": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "suspend",
+            "resume",
+            "cancel",
+            "archive",
+            "history"
+          ],
+          "type": "string"
+        },
+        "step": {
+          "default": 0,
+          "type": "integer"
+        },
+        "released": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "action"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "start",
+    "description": "Start as builder at an absolute Git root. A second agent can join as reviewer.",
+    "inputSchema": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "goal": {
+          "type": "string"
+        },
+        "plan_first": {
+          "default": false,
+          "type": "boolean"
+        },
+        "mode": {
+          "default": "write",
+          "enum": [
+            "write",
+            "review"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "folder",
+        "goal"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "join",
+    "description": "Join or resume as reviewer from the same host session.",
+    "inputSchema": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "folder"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "status",
+    "description": "Read current assignment. Optionally wait up to 25 seconds for a step change, without calling a model.",
+    "inputSchema": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "after_step": {
+          "default": 0,
+          "type": "integer"
+        },
+        "wait_seconds": {
+          "default": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "finish",
+    "description": "Builder submits. Reviewer approves or requests changes. Either may block. Use the session identity. Never request a key.",
+    "inputSchema": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "builder",
+            "reviewer"
+          ],
+          "type": "string"
+        },
+        "step": {
+          "type": "integer"
+        },
+        "action": {
+          "enum": [
+            "submit",
+            "approve",
+            "changes",
+            "block"
+          ],
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "plan_path": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "role",
+        "step",
+        "action",
+        "note"
+      ],
+      "type": "object"
+    }
+  }
+]

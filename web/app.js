@@ -82,7 +82,7 @@ const example = 'agentnet run login "Add tests for the login form"';
 function quickstart() {
   return [el("p","","From the root of your Git worktree, run a task with Codex as builder and Claude Fable as reviewer."),
     el("div","command",example,copy(example)),
-    el("p","","Or ask your agent in tmux to use AgentNet. Your network will appear here automatically.")];
+    el("p","","Or ask one agent to start a network and another to join it by name in the same Git folder.")];
 }
 function setTheme(light) {
   document.documentElement.classList.toggle("dark",!light);
@@ -228,7 +228,7 @@ function confirmAction(n,action) {
   modal(name+" "+n.name+"?",el("p","","Step "+n.step+" · "+description[action]));
   const ack = el("input","");
   ack.type = "checkbox";
-  if (n.writer && n.socket && n.assignment==="working") {
+  if (n.writer && n.stage==="build" && n.socket && n.assignment==="working") {
     $("#body").append(el("p","","The managed writer may still be editing. Stop it in tmux first. Check the socket in the network menu before interrupting it."));
   }
   if (n.writer) $("#body").append(el("p","","Releasing this worktree may start another builder immediately."),
