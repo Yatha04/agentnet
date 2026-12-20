@@ -54,8 +54,9 @@ for host in codex claude; do
   echo "✓ $host configured"
   ready=$((ready+1))
 done
-echo "AgentNet CLI installed at $link. Run agentnet --help to check it."
-echo 'Include ~/.local/bin in PATH for the agentnet command.'
+echo "AgentNet installed at $link"
+echo 'Open the dashboard with ~/.local/bin/agentnet dashboard'
+echo 'Include ~/.local/bin in PATH for the shorter agentnet command.'
 if (( ready != found )); then
   echo 'Resolve the conflicts above, then run agentnet setup.'
   exit 1

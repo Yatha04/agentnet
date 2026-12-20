@@ -71,11 +71,12 @@ function copy(text) {
   },"icon");
 }
 function modal(title, ...children) {
+  delete dialog.dataset.live;
   $("#dialog-title").textContent = title;
   $("#body").replaceChildren(...children);
   $("#buttons").replaceChildren();
   $("#error").textContent = "";
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
 }
 const example = 'agentnet run login "Add tests for the login form"';
 function quickstart() {
@@ -120,7 +121,10 @@ $("#scrim").onclick=()=>picker(false);
 document.addEventListener("keydown",e=>{
   if (dialog.open || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key==="Escape") {picker(false);return;}
-  if (e.target===search) return;
+  if (e.target===search) {
+    if (e.key==="Enter") $("#list button")?.click();
+    return;
+  }
   if (e.key==="/") {e.preventDefault();picker();}
   if (e.key==="0") zoom(0);
   if (e.key==="+" || e.key==="=") zoom(.1);
@@ -225,7 +229,7 @@ function confirmAction(n,action) {
   const ack = el("input","");
   ack.type = "checkbox";
   if (n.writer && n.socket && n.assignment==="working") {
-    $("#body").append(el("p","","The managed writer may still be editing. Stop it in tmux first. Check the socket in Details before interrupting it."));
+    $("#body").append(el("p","","The managed writer may still be editing. Stop it in tmux first. Check the socket in the network menu before interrupting it."));
   }
   if (n.writer) $("#body").append(el("p","","Releasing this worktree may start another builder immediately."),
     el("label","",ack," I verified that the writer and its subprocesses have stopped editing."));
@@ -343,10 +347,13 @@ function present(n,action) {
     modal(action==="flow"?"Delivery":label(n,action),list);
     if (n.note) $("#body").append(el("div","last","Latest network note"),el("p","note",n.note));
   }
+  dialog.dataset.live=action;
 }
 let expanded = "Stages";
 function tree(n) {
   const menu=$("#tree");
+  const scroll=menu.querySelector(".items")?.scrollTop;
+  const focused=menu.contains(document.activeElement) && document.activeElement.dataset.action;
   const all=runs(n);
   const items=stages(n);
   const links=all.slice(1);
@@ -362,7 +369,8 @@ function tree(n) {
     if(open) {
       const body=el("div","items");
       const add=(title,symbol,id,cls="")=>{
-        const b=button("",null,()=>{picker(false);present(n,id);},"treeitem "+cls);
+        const b=button("",null,()=>{if(document.body.classList.contains("sidebar")) picker(false);present(n,id);},"treeitem "+cls);
+        b.dataset.action=title;
         b.append(symbol,el("span","",title));
         if(n.stage===id && n.state==="active") b.append(el("span","spacer"),el("span","dot "+id));
         body.append(b);
@@ -388,6 +396,8 @@ function tree(n) {
   const activity=button("Activity","pulse",()=>{picker(false);present(n,"activity");},"section");
   activity.append(el("span","spacer"),icon("right"));
   menu.replaceChildren(...parts,activity);
+  if(scroll && menu.querySelector(".items")) menu.querySelector(".items").scrollTop=scroll;
+  if(focused) [...menu.querySelectorAll("button")].find(b=>b.dataset.action===focused)?.focus({preventScroll:true});
 }
 let camera=null;
 function transform() {
@@ -462,7 +472,7 @@ function diagram(n) {
       marker.title="Step "+r.step+" · "+new Date(r.time*1000).toLocaleString();
       markers.append(marker);
     }
-    if(active) markers.append(el("span","now",state(n)==="Active"?"In progress":state(n)));
+    if(active) markers.append(el("span","now",state(n)==="Active"?(n.assignment==="working"?"In progress":"Assigned"):state(n)));
     const role=stage.startsWith("review")?"reviewer":"builder";
     const line2=el("div","row",markers,el("div","spacer"),el("span","muted",worker(n,role)));
     node.append(el("div","row",cube(stage),el("b","",label(n,stage)),el("span","spacer"),
@@ -587,6 +597,11 @@ async function refresh(force=false) {
     if (force || JSON.stringify(task)!==JSON.stringify(data.detail) || !host.childElementCount) {
       task=data.detail;
       drawTask();
+      if (dialog.open && dialog.dataset.live && task) {
+        const scroll=dialog.scrollTop;
+        present(task,dialog.dataset.live);
+        dialog.scrollTop=scroll;
+      }
     }
   } catch {
     if (req===pending) connection("Connection interrupted. Showing the last snapshot and retrying…");

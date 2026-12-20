@@ -6,10 +6,16 @@ Agents read the same Git worktree. A local MCP server and SQLite coordinator tra
 
 ## Install on Omarchy
 
-Run as your regular user.
+Run as your regular user. If you installed v0.5.0 with the one-command installer, finish active jobs and close AgentNet clients first. This command upgrades a clean, detached v0.5.0 installation in place.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Yatha04/agentnet/v0.6.0/install.sh | bash
+```
+
+Open the local dashboard in your default browser.
+
+```sh
+~/.local/bin/agentnet dashboard
 ```
 
 The [installer](install.sh) asks pacman for missing Git, tmux or uv packages. It clones the tagged release into `~/.local/share/agentnet`, links `~/.local/bin/agentnet`, and registers the skill and MCP server with the provider CLIs it finds. Keep `~/.local/bin` on PATH. On other Linux distributions and macOS, install Git, tmux and uv first. For a manual checkout run `bash Setup.command` in the repository.
@@ -29,13 +35,11 @@ Codex builds and Claude Fable 5.2 reviews by default. Use `--builder` and `--rev
 
 Codex uses workspace-write for implementation and read-only for review. Its managed runs ignore user configuration and rules. Claude can read, search and, as builder, edit files. It has no shell tool to run tests. Check the reported verification. Only use trusted projects and review changes before committing. Host hooks and subprocesses can operate outside AgentNet's controls.
 
-## Open the dashboard
+## Dashboard
 
-```sh
-agentnet dashboard
-```
+![Workflow map with sample data](docs/dashboard.png)
 
-This opens your browser on the same computer. The server binds to IPv4 loopback and prints a private link. Keep the link private. Anyone with access to that link on the machine can read local tasks and use operator controls. Use `--no-open` to print the link without opening a browser or `--port 8765` to prefer a port. If occupied, AgentNet chooses a free one.
+Run `agentnet dashboard` on the same computer as your agents. The server binds to IPv4 loopback and prints a private link. Keep the link private. Anyone with access to that link on the machine can read local tasks and use operator controls. Use `--no-open` to print the link without opening a browser or `--port 8765` to prefer a port. If occupied, AgentNet chooses a free one.
 
 Press `/` to switch networks or search by folder. Drag to explore the workflow, select a stage to see its runs, or open Activity for handoffs and review notes. Use + and − to zoom and 0 to fit. The network status and three-dot menu open details and controls. The last 200 events are available in the dashboard. Use `agentnet history NAME` for the full log. A green Live indicator means the dashboard can read the local store. The dashboard never sends model requests or acknowledges a handoff just by observing.
 

@@ -22,8 +22,17 @@ main() {
   if [[ -e "$dest" || -L "$dest" ]]; then
     if [[ -L "$dest" || ! -d "$dest/.git" ||
           "$(git -C "$dest" config --get remote.origin.url)" != "$repo" ||
-          "$(git -C "$dest" describe --tags --exact-match HEAD 2>/dev/null)" != "$version" ||
           -n "$(git -C "$dest" status --porcelain)" ]]; then
+      echo "Left existing $dest untouched. See the README for upgrades." >&2
+      return 1
+    fi
+    local current
+    current=$(git -C "$dest" describe --tags --exact-match HEAD 2>/dev/null || true)
+    if [[ "$current" == v0.5.0 ]] && ! git -C "$dest" symbolic-ref -q HEAD >/dev/null; then
+      echo "Upgrading the clean AgentNet v0.5.0 checkout to $version"
+      git -C "$dest" fetch --depth 1 origin "refs/tags/$version:refs/tags/$version"
+      git -C "$dest" checkout --detach "refs/tags/$version"
+    elif [[ "$current" != "$version" ]]; then
       echo "Left existing $dest untouched. See the README for upgrades." >&2
       return 1
     fi

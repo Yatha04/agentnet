@@ -13,6 +13,8 @@ cp -R .gitignore Setup.command agentnet.py tmux_runner.py dashboard.py web agent
 git init -q "$lab/source"
 git -C "$lab/source" add .
 git -C "$lab/source" -c user.name=test -c user.email=test@localhost commit -qm test
+git -C "$lab/source" tag v0.5.0
+git -C "$lab/source" -c user.name=test -c user.email=test@localhost commit --allow-empty -qm release
 git -C "$lab/source" tag v0.6.0
 git config --global "url.file://$lab/source.insteadOf" https://github.com/Yatha04/agentnet.git
 cat >"$lab/bin/codex" <<'STUB'
@@ -29,6 +31,11 @@ chmod +x "$lab/bin/codex"
 cp "$lab/bin/codex" "$lab/bin/claude"
 bash install.sh
 bash install.sh
+dest="$HOME/.local/share/agentnet"
+git -C "$dest" fetch --depth 1 origin tag v0.5.0
+git -C "$dest" checkout --detach v0.5.0
+bash install.sh
+test "$(git -C "$dest" describe --tags --exact-match)" = v0.6.0
 "$HOME/.local/bin/agentnet" --help >/dev/null
 test -f "$HOME/.local/share/agentnet/web/app.js"
 "$HOME/.local/bin/agentnet" dashboard --help >/dev/null
@@ -42,4 +49,4 @@ grep -qx unrelated "$HOME/codex.registration"
 echo 'local edit' >> "$HOME/.local/share/agentnet/agentnet.py"
 if bash install.sh; then exit 1; fi
 grep -qx 'local edit' "$HOME/.local/share/agentnet/agentnet.py"
-echo 'PASS fresh install, repeat setup, conflicts and local changes'
+echo 'PASS fresh install, v0.5 upgrade, repeat setup, conflicts and local changes'
