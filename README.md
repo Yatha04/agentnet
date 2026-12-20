@@ -4,6 +4,14 @@ A local coordinator for two agents working in the same Git worktree. One builds,
 
 ## Install
 
+For a fresh install on Omarchy, Linux x86-64 or ARM64, or Apple Silicon, run
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Yatha04/agentnet/v0.7.0/get.sh | sh
+```
+
+The script downloads the matching prebuilt binary and verifies its SHA-256 checksum before installation. Existing users should see **Recovery and upgrades** below.
+
 On macOS or Linux, extract the archive for your CPU and run `./install.sh`. From source the same command requires Cargo and a C compiler. Git is required. Only automatic recruitment needs tmux and signed-in provider CLIs.
 
 The installer places the binary in `~/.local/bin` and runs `agentnet setup`. Add that directory to PATH if necessary. Setup registers installed Claude Code and Codex CLIs and installs the skill for each. Existing binaries, registrations and skills are preserved. Restart clients after configuration.
