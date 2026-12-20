@@ -9,7 +9,7 @@ Agents read the same Git worktree. A local MCP server and SQLite coordinator tra
 Run as your regular user.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Yatha04/agentnet/v0.5.0/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Yatha04/agentnet/v0.6.0/install.sh | bash
 ```
 
 The [installer](install.sh) asks pacman for missing Git, tmux or uv packages. It clones the tagged release into `~/.local/share/agentnet`, links `~/.local/bin/agentnet`, and registers the skill and MCP server with the provider CLIs it finds. Keep `~/.local/bin` on PATH. On other Linux distributions and macOS, install Git, tmux and uv first. For a manual checkout run `bash Setup.command` in the repository.
@@ -28,6 +28,18 @@ agentnet watch parity
 Codex builds and Claude Fable 5.2 reviews by default. Use `--builder` and `--reviewer` to select `codex`, `sol` (gpt-6.2-sol), `claude`, `opus` or `fable` (claude-fable-5-2). Check that your account supports the selected models. Each step starts a fresh process with the goal, stage, latest note and file paths. Closing your terminal or pressing Ctrl-C in watch leaves the task running.
 
 Codex uses workspace-write for implementation and read-only for review. Its managed runs ignore user configuration and rules. Claude can read, search and, as builder, edit files. It has no shell tool to run tests. Check the reported verification. Only use trusted projects and review changes before committing. Host hooks and subprocesses can operate outside AgentNet's controls.
+
+## Open the dashboard
+
+```sh
+agentnet dashboard
+```
+
+This opens your browser on the same computer. The server binds to IPv4 loopback and prints a private link. Keep the link private. Anyone with access to that link on the machine can read local tasks and use operator controls. Use `--no-open` to print the link without opening a browser or `--port 8765` to prefer a port. If occupied, AgentNet chooses a free one.
+
+Press `/` to switch networks or search by folder. Drag to explore the workflow, select a stage to see its runs, or open Activity for handoffs and review notes. Use + and − to zoom and 0 to fit. The network status and three-dot menu open details and controls. The last 200 events are available in the dashboard. Use `agentnet history NAME` for the full log. A green Live indicator means the dashboard can read the local store. The dashboard never sends model requests or acknowledges a handoff just by observing.
+
+Pause, resume, cancel and archive require confirmation. A stale step is rejected. Stop any active writer and verify its subprocesses have stopped before releasing a worktree. Closing the tab leaves the server running. Use Ctrl-C in its terminal to stop the dashboard without affecting agents.
 
 ## Use an existing session
 
@@ -68,5 +80,6 @@ Run from the checkout. The suites use temporary stores, real MCP clients and iso
 uv run test_agentnet.py
 uv run test_lifecycle.py
 uv run test_tmux.py
+uv run test_dashboard.py
 bash test_install.sh
 ```

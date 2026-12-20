@@ -3,7 +3,7 @@
 set -euo pipefail
 
 main() {
-  local repo=https://github.com/Yatha04/agentnet.git version=v0.5.0
+  local repo=https://github.com/Yatha04/agentnet.git version=v0.6.0
   local dest="$HOME/.local/share/agentnet" dep
   local missing=()
   export PATH="$HOME/.local/bin:$PATH:/opt/homebrew/bin:/usr/local/bin"

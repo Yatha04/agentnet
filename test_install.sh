@@ -9,11 +9,11 @@ export HOME="$lab/test home" GIT_CONFIG_NOSYSTEM=1 GIT_ALLOW_PROTOCOL=file
 export GIT_CONFIG_GLOBAL="$HOME/.gitconfig"
 export PATH="$lab/bin:$PATH"
 mkdir -p "$HOME" "$lab/bin" "$lab/source"
-cp -R .gitignore Setup.command agentnet.py tmux_runner.py agentnet "$lab/source/"
+cp -R .gitignore Setup.command agentnet.py tmux_runner.py dashboard.py web agentnet "$lab/source/"
 git init -q "$lab/source"
 git -C "$lab/source" add .
 git -C "$lab/source" -c user.name=test -c user.email=test@localhost commit -qm test
-git -C "$lab/source" tag v0.5.0
+git -C "$lab/source" tag v0.6.0
 git config --global "url.file://$lab/source.insteadOf" https://github.com/Yatha04/agentnet.git
 cat >"$lab/bin/codex" <<'STUB'
 #!/usr/bin/env bash
@@ -30,6 +30,8 @@ cp "$lab/bin/codex" "$lab/bin/claude"
 bash install.sh
 bash install.sh
 "$HOME/.local/bin/agentnet" --help >/dev/null
+test -f "$HOME/.local/share/agentnet/web/app.js"
+"$HOME/.local/bin/agentnet" dashboard --help >/dev/null
 for host in claude codex; do
   test -L "$HOME/.$host/skills/agentnet"
   grep -q 'agentnet.py' "$HOME/$host.registration"

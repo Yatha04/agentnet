@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentNet</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div id="banner" role="alert" hidden></div>
+<div class="layout">
+  <aside id="rail">
+    <div class="brandbar row">
+      <button id="switch" aria-label="Switch network" title="Switch network" aria-expanded="false"><img src="mark.svg" alt="">AgentNet</button>
+      <div class="spacer"></div>
+      <button id="lookup" class="icon" title="Search networks (/)" aria-label="Search networks"></button>
+    </div>
+    <div id="picker" hidden>
+      <div class="row"><h2>Networks <small id="total"></small></h2><div class="spacer"></div>
+        <button id="new" class="icon" aria-label="How to start a network" title="Start a network"></button>
+      </div>
+      <label class="search"><span id="glass"></span><input type="search" placeholder="Search networks…" aria-label="Search networks or folders"><kbd>/</kbd></label>
+      <div id="filters" class="row"></div>
+      <nav id="list" aria-label="Networks"></nav>
+      <button id="archive" class="archive"></button>
+    </div>
+    <nav id="tree" aria-label="Workflow navigation"></nav>
+    <div class="foot row">
+      <span id="connection" role="status">Connecting</span><div class="spacer"></div>
+      <button id="theme" class="icon" aria-label="Switch theme" title="Switch theme"></button>
+      <button id="help" class="icon" aria-label="Dashboard help" title="Help and shortcuts"></button>
+    </div>
+  </aside>
+  <main id="main"></main>
+  <button id="scrim" aria-label="Close sidebar"></button>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="row"><h2 id="dialog-title"></h2><div class="spacer"></div><button id="close" class="icon" aria-label="Close"></button></div>
+  <div id="body"></div>
+  <div id="error" role="alert"></div>
+  <div class="row" id="buttons"></div>
+</dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

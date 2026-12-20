@@ -111,7 +111,11 @@ def load(c, name):
     row = c.execute("SELECT data FROM networks WHERE name=?", (name,)).fetchone()
     if not row:
         raise ValueError("Unknown network")
-    n = json.loads(row[0])
+    return decode(row[0])
+
+
+def decode(data):
+    n = json.loads(data)
     if "state" not in n:
         if n["stage"] in OWNERS:
             n.update(state="legacy", mode="write", writer=True, assignment="protected")
@@ -835,6 +839,9 @@ def main():
         return
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="cmd")
+    panel = commands.add_parser("dashboard", help="Open the local AgentNet dashboard")
+    panel.add_argument("--no-open", action="store_true", help="Print the private URL without launching a browser")
+    panel.add_argument("--port", type=int, default=0, help="Preferred loopback port (default: automatic)")
     commands.add_parser("setup", help="Register the CLI, skills and MCP clients")
     job = commands.add_parser("run", help="Start an autonomous pair in isolated tmux sessions")
     job.add_argument("name")
@@ -869,6 +876,12 @@ def main():
     if not args.cmd:
         schedule()
         mcp.run()
+        return
+    if args.cmd == "dashboard":
+        if not 0 <= args.port <= 65535:
+            parser.error("Use a port from 0 to 65535")
+        import dashboard
+        dashboard.serve(sys.modules[__name__], args.port, not args.no_open)
         return
     if args.cmd == "watch":
         previous = None
